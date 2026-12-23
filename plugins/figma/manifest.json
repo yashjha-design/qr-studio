@@ -1,0 +1,13 @@
+{
+  "name": "QR Studio",
+  "id": "qr-studio-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma", "figjam"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["*.workers.dev"],
+    "reasoning": "Only used for optional scan tracking through your own Cloudflare Worker."
+  }
+}

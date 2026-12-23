@@ -1,0 +1,8 @@
+name = "qr-studio"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "qr-studio"
+database_id = "5415fb81-7ffe-46f7-bc93-433c63fb14b8"
