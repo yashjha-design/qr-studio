@@ -13811,7 +13811,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     var html = '<label class="check"><input type="checkbox" id="trk"' + (S.trackOn ? ' checked' : '') + '><span>Editable link <span class="hint">· change the page later, count scans</span></span></label>';
     if (S.trackOn) {
       if (!hasWorker()) {
-        html += '<p>Connect your free scan tracking first. It takes about 10 minutes, once.</p><div class="track-line"><button class="btn small primary" type="button" data-guide="tracking">Open the free guide</button><button class="btn small" type="button" data-open="dlg-track">I have a worker</button></div>';
+        html += '<p>Turn on free scan tracking first. It takes about 5 minutes, once, with no coding.</p><div class="track-line"><button class="btn small primary" type="button" data-guide="tracking">Open the free guide</button><button class="btn small" type="button" data-open="dlg-track">I have a worker</button></div>';
       } else if (S.track && ok && S.track.target === built.text) {
         html += '<div class="track-line">Code opens <a href="' + esc(S.track.short) + '" target="_blank" rel="noopener">' + esc(S.track.short) + '</a></div>' +
           '<div class="track-line"><span><span class="count" id="trk-count">' + (S.track.scans == null ? '…' : S.track.scans) + '</span> scans</span>' +
