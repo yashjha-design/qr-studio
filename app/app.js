@@ -379,7 +379,7 @@
       j.hours.forEach(function (x) { hours[x.hour] = x.n; });
       var topH = hours.indexOf(Math.max.apply(null, hours));
       var hourBars = barsHtml(hours.map(function (n, h) { return { n: n, tip: hourLabel(h) + '–' + hourLabel((h + 1) % 24) + ' · ' + plural(n, 'scan') }; }), { cls: 'hours' });
-      var hourAxis = '<div class="axis"><span>' + esc(hourLabel(0)) + '</span><span>' + esc(hourLabel(6)) + '</span><span>' + esc(hourLabel(12)) + '</span><span>' + esc(hourLabel(18)) + '</span></div>';
+      var hourAxis = '<div class="axis"><span>' + esc(hourLabel(0)) + '</span><span>' + esc(hourLabel(6)) + '</span><span>' + esc(hourLabel(12)) + '</span><span>' + esc(hourLabel(18)) + '</span><span>' + esc(hourLabel(0)) + '</span></div>';
       var wk = [0, 0, 0, 0, 0, 0, 0]; j.weekdays.forEach(function (x) { wk[x.weekday] = x.n; });
       var order = [1, 2, 3, 4, 5, 6, 0]; // Monday first
       var topW = wk.indexOf(Math.max.apply(null, wk));
