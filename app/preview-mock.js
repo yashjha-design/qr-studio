@@ -51,7 +51,7 @@
   var hist = [code('aB3xY7k', 'Careers poster', links.aB3xY7k), code('Kp9sT2m', 'Event standee', links.Kp9sT2m), code('Zz4nW8q', 'Team offsite menu', links.Zz4nW8q),
     { id: 'cwifi', at: now - 20 * DAY, type: 'wifi', data: QRCore.defaults('wifi'), style: st, text: 'WIFI:T:WPA;S:Office;P:demo;;', name: 'Office WiFi', track: null, fmt: 'png' }];
   var c0 = hist[0];
-  if (/fresh=1/.test(location.search)) { localStorage.setItem('qrstudio.v1', JSON.stringify({ styles: [], history: hist.slice(0, 1), trash: [], settings: {}, guide: {}, last: null })); return; }
+  if (/fresh=1/.test(location.search)) { localStorage.setItem('qrstudio.v1', JSON.stringify({ styles: [], history: hist.slice(3), trash: [], settings: {}, guide: {}, last: null })); return; }
   localStorage.setItem('qrstudio.v1', JSON.stringify({ styles: [], history: hist, trash: [], settings: { workerUrl: W, key: 'demo' },
     last: { type: 'link', data: { link: { url: links.aB3xY7k.url } }, style: st, trackOn: true, track: c0.track, codeId: c0.id, name: 'Careers poster', fmt: 'png', px: 1024, mm: 50 } }));
 })();
