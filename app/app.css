@@ -489,3 +489,8 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   .g-body { padding-left: 14px; }
   .guide-hero { padding: 16px; }
 }
+
+.g-deploy { justify-self: start; text-decoration: none; }
+.g-more { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 8px; }
+.g-more > summary { cursor: pointer; font-weight: 600; color: var(--ink-2); font-size: 13px; }
+.g-more p { margin: 0; }
