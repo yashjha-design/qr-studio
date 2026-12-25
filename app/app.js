@@ -862,7 +862,7 @@
       } else if (view === 'archived') {
         acts = '<button class="btn small" type="button" data-unarchive>Move back</button>';
       } else {
-        acts = (x.track && srv ? '<button class="btn small" type="button" data-stats aria-label="Scan stats for ' + esc(name) + '">' + icon('chart') + '<span>Stats</span></button>' : '') +
+        acts = (x.track && srv ? '<button class="icon-btn" type="button" data-stats title="Scan stats" aria-label="Scan stats for ' + esc(name) + '">' + icon('chart') + '</button>' : '') +
           '<button class="btn small" type="button" data-edit-code>Edit</button><button class="icon-btn" type="button" data-del-code aria-label="Delete ' + esc(name) + '">' + icon('trash') + '</button>';
       }
       return '<li class="code" data-code="' + esc(x.id) + '">' + thumb(x.text, x.style, 56) +
