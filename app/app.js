@@ -302,7 +302,7 @@
     var max = Math.max.apply(null, items.map(function (x) { return x.n; }).concat([0]));
     return '<div class="bars' + (opt && opt.cls ? ' ' + opt.cls : '') + '">' + items.map(function (x) {
       var h = max ? Math.max(x.n ? 4 : 0, Math.round(x.n / max * 100)) : 0;
-      return '<span class="bar' + (x.now ? ' now' : '') + (x.n && x.n === max ? ' top' : '') + '" tabindex="-1" data-tip="' + esc(x.tip) + '">' +
+      return '<span class="bar' + (x.now ? ' now' : '') + (x.n && x.n === max ? ' peak' : '') + '" tabindex="-1" data-tip="' + esc(x.tip) + '">' +
         '<i style="height:' + h + '%"></i></span>';
     }).join('') + '</div>';
   }
