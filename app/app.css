@@ -415,7 +415,7 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
 .cc { display: inline-grid; place-items: center; flex: none; min-width: 26px; height: 18px; padding: 0 4px; border-radius: 4px; background: var(--hover); border: 1px solid var(--line); color: var(--ink-2); font-size: 10.5px; font-weight: 800; letter-spacing: .03em; }
 
 .recent { list-style: none; margin: 0; padding: 0; display: grid; }
-.recent li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.recent li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 72px; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
 .recent li:first-child { border-top: 0; padding-top: 0; }
 .r-when { font-weight: 600; font-variant-numeric: tabular-nums; }
 .r-where { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
