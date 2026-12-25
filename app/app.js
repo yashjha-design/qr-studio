@@ -344,7 +344,7 @@
       '<div class="kpi main"><dt>All scans</dt><dd>' + fmtNum(total) + '</dd>' + (j.first_scan ? '<small>Since ' + esc(longDate(j.first_scan)) + '</small>' : '<small>Since the code was made</small>') + '</div>' +
       '<div class="kpi"><dt>Last 30 days</dt><dd>' + fmtNum(last30) + '</dd></div>' +
       '<div class="kpi"><dt>Last 7 days</dt><dd>' + fmtNum(last7) + '</dd></div>' +
-      '<div class="kpi"><dt>Last scan</dt><dd class="txt">' + (lastScan ? esc(ago(lastScan)) : 'None yet') + '</dd>' + (lastScan ? '<small>' + esc(whenLabel(lastScan)) + '</small>' : '') + '</div>' +
+      '<div class="kpi"><dt>Last scan</dt><dd class="txt">' + (lastScan ? esc(ago(lastScan)) : (total ? '–' : 'None yet')) + '</dd>' + (lastScan ? '<small>' + esc(whenLabel(lastScan)) + '</small>' : '') + '</div>' +
       '</dl>';
 
     if (!total) {
