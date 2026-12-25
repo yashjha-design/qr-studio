@@ -448,5 +448,4 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   .recent li { grid-template-columns: 1fr auto; }
   .recent .r-where { grid-column: 1; grid-row: 2; }
   .recent .r-dev { grid-row: 1 / span 2; grid-column: 2; }
-  .hist [data-stats] span { display: none; }
 }
