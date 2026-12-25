@@ -369,6 +369,134 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
 .lhist b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lhist small { color: var(--ink-3); font-size: 12.5px; }
 
+/* scan stats */
+.sheet { width: min(820px, calc(100vw - 32px)); max-height: min(900px, calc(100vh - 48px)); margin: auto; padding: 0; border: 0; border-radius: 18px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 80px -30px rgba(17, 19, 24, .45); overflow-y: auto; overscroll-behavior: contain; }
+.sheet[open] { animation: rise .3s var(--ease); }
+.sheet::backdrop { background: rgba(17, 19, 24, .4); }
+.sheet-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 22px 16px; background: rgba(243, 244, 247, .94); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+.sheet-title { min-width: 0; display: grid; gap: 4px; justify-items: start; }
+.sheet-title h2 { font-size: 21px; letter-spacing: -0.025em; line-height: 1.2; overflow-wrap: anywhere; }
+.sheet-title small { color: var(--ink-3); font-size: 13px; overflow-wrap: anywhere; }
+.sheet-title .tag { margin: 0; }
+.sheet-acts { display: flex; gap: 6px; align-items: center; flex: none; }
+.st-body { padding: 18px 22px 22px; display: grid; gap: 14px; }
+
+.kpis { margin: 0; display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.2fr; gap: 10px; }
+.kpi { margin: 0; padding: 14px 16px; border-radius: var(--r-lg); background: var(--panel); border: 1px solid var(--line); display: grid; align-content: start; gap: 2px; min-width: 0; }
+.kpi dt { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.kpi dd { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.kpi dd.txt { font-size: 18px; letter-spacing: -0.02em; line-height: 1.5; padding-top: 4px; }
+.kpi small { color: var(--ink-3); font-size: 12px; }
+.kpi.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+.kpi.main dt, .kpi.main small { color: rgba(255, 255, 255, .78); }
+.kpi.main dd { font-size: 34px; }
+
+.st-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.st-card { min-width: 0; padding: 16px 18px 18px; border-radius: var(--r-lg); background: var(--panel); border: 1px solid var(--line); display: grid; gap: 14px; align-content: start; }
+.st-card header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.st-card header small { color: var(--ink-3); font-size: 12.5px; font-weight: 600; }
+
+.chart { display: grid; gap: 8px; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 132px; padding-top: 10px; border-bottom: 1px solid var(--line); background-image: linear-gradient(var(--line) 1px, transparent 1px); background-size: 100% 33.33%; background-position: 0 10px; }
+.bars.hours, .bars.week { height: 96px; }
+.bars.week { gap: 8px; }
+.bar { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; outline: none; cursor: default; }
+.bar i { display: block; width: 100%; min-height: 0; border-radius: 4px 4px 1px 1px; background: #a9baf5; transition: background .15s; }
+.bar.peak i, .bar.now i { background: var(--accent); }
+.bar:hover i, .bar:focus i { background: #1f3fb8; }
+.bar::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 5px 8px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; display: none; z-index: 3; }
+.bar:hover::after, .bar:focus::after { display: block; }
+.bars .bar:first-child::after { left: 0; transform: none; }
+.bars .bar:last-child::after { left: auto; right: 0; transform: none; }
+.axis { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.axis.seven { gap: 8px; }
+.axis.seven span { flex: 1; text-align: center; }
+
+.meters { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+.meters li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(48px, 1fr) auto; align-items: center; gap: 12px; font-size: 13.5px; }
+.m-label { font-weight: 600; display: flex; align-items: center; gap: 7px; min-width: 0; line-height: 1.3; }
+.m-track { height: 8px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; }
+.m-track i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.m-num { display: flex; align-items: baseline; gap: 6px; justify-content: flex-end; min-width: 70px; }
+.m-num small { color: var(--ink-3); font-size: 12px; font-weight: 600; min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
+.cc { display: inline-grid; place-items: center; flex: none; min-width: 26px; height: 18px; padding: 0 4px; border-radius: 4px; background: var(--hover); border: 1px solid var(--line); color: var(--ink-2); font-size: 10.5px; font-weight: 800; letter-spacing: .03em; }
+
+.recent { list-style: none; margin: 0; padding: 0; display: grid; }
+.recent li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 72px; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.recent li:first-child { border-top: 0; padding-top: 0; }
+.r-when { font-weight: 600; font-variant-numeric: tabular-nums; }
+.r-where { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-dev { color: var(--ink-2); text-align: right; }
+.st-card .link-btn { justify-self: start; margin-top: -4px; }
+
+.st-loading, .st-empty { display: grid; justify-items: center; gap: 6px; padding: 40px 16px; border-radius: var(--r-lg); background: var(--panel); border: 1px dashed var(--line-2); color: var(--ink-3); text-align: center; font-size: 14px; }
+.st-loading { display: flex; justify-content: center; align-items: center; gap: 8px; border-style: solid; border-color: var(--line); }
+.st-empty .ic { width: 26px; height: 26px; color: var(--accent); }
+.st-empty b { color: var(--ink); font-size: 15px; }
+.st-empty span { max-width: 380px; }
+.st-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r); background: var(--warn-soft); color: var(--warn); font-size: 13.5px; font-weight: 600; }
+.st-foot { margin: 2px 0 0; color: var(--ink-3); font-size: 12.5px; }
+
+@media (max-width: 720px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .st-pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .sheet { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .sheet-head { padding: 14px 14px 12px; }
+  .sheet-acts .btn span { display: none; }
+  .sheet-title h2 { font-size: 18px; }
+  .st-body { padding: 14px 14px 24px; gap: 12px; }
+  .kpi { padding: 12px 13px; }
+  .kpi dd { font-size: 24px; }
+  .kpi.main dd { font-size: 28px; }
+  .st-card { padding: 14px 14px 16px; }
+  .bars { gap: 2px; height: 112px; }
+  .recent li { grid-template-columns: 1fr auto; }
+  .recent .r-where { grid-column: 1; grid-row: 2; }
+  .recent .r-dev { grid-row: 1 / span 2; grid-column: 2; }
+}
+
+/* free setup guide (Scan tracking panel) */
+#dlg-track { width: min(520px, 100vw); }
+.link-btn.inline { margin: 0; font-size: inherit; color: var(--accent); vertical-align: baseline; }
+.guide { display: grid; gap: 12px; margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--line); scroll-margin-top: 12px; }
+.guide-hero { display: grid; gap: 8px; justify-items: start; padding: 18px; border-radius: var(--r-lg); background: var(--accent); color: #fff; }
+.guide-hero .tag.on { background: rgba(255, 255, 255, .18); color: #fff; margin: 0; }
+.guide-hero h3 { font-size: 20px; letter-spacing: -0.025em; line-height: 1.2; }
+.guide-hero p { margin: 0; font-size: 13.5px; line-height: 1.55; color: rgba(255, 255, 255, .88); }
+.guide-progress { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; margin-top: 4px; font-size: 12.5px; font-weight: 700; }
+.g-track { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .25); overflow: hidden; }
+.g-track i { display: block; height: 100%; width: 0; border-radius: 99px; background: #fff; transition: width .4s var(--ease); }
+.guide-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.guide-steps > li { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); scroll-margin-top: 12px; }
+.guide-steps > li.done { border-color: #bfe3d3; }
+.guide-steps summary { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; list-style: none; }
+.guide-steps summary::-webkit-details-marker { display: none; }
+.g-num { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 13px; }
+.done .g-num { background: var(--ok-soft); color: var(--ok); }
+.g-num .ic { width: 15px; height: 15px; stroke-width: 2.4; }
+.g-title { flex: 1; min-width: 0; display: grid; }
+.g-title b { font-size: 14px; }
+.g-title small { color: var(--ink-3); font-size: 12px; }
+.g-state { display: flex; align-items: center; gap: 4px; color: var(--ok); font-size: 12px; font-weight: 700; }
+.g-state .ic { width: 14px; height: 14px; }
+.g-body { padding: 0 14px 14px 54px; display: grid; gap: 10px; font-size: 13.5px; color: var(--ink-2); }
+.g-body > p { margin: 0; }
+.g-body ol { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+.g-body b { color: var(--ink); }
+.g-body a { color: var(--accent); font-weight: 600; }
+.g-get { padding: 8px 10px; border-radius: var(--r-sm); background: var(--ok-soft); color: var(--ok) !important; font-weight: 600; font-size: 13px; }
+.g-cmd { position: relative; margin-top: 8px; }
+.g-cmd pre { margin: 0; padding: 12px 70px 12px 12px; border-radius: var(--r-sm); background: var(--ink); overflow-x: auto; }
+.g-cmd code { background: none; padding: 0; color: #e8ebf2; font-size: 12.5px; line-height: 1.7; }
+.g-cmd .btn { position: absolute; top: 8px; right: 8px; height: 28px; background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .25); }
+.guide-extra { margin: 0; color: var(--ink-3); font-size: 12.5px; }
+@media (max-width: 560px) {
+  .g-body { padding-left: 14px; }
+  .guide-hero { padding: 16px; }
+}
+
 </style>
 </head>
 <body>
@@ -397,6 +525,7 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4l.8-12.5"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5zM5 20.5A2.5 2.5 0 0 0 7.5 23H19v-5"/></symbol>
     <symbol id="i-figma" viewBox="0 0 24 24"><path d="M9 3h3v6H9a3 3 0 0 1 0-6zM12 3h3a3 3 0 0 1 0 6h-3zM9 9h3v6H9a3 3 0 0 1 0-6zM15 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 15h3v3a3 3 0 1 1-3-3z"/></symbol>
   </defs>
 </svg>
@@ -557,7 +686,7 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   <input class="input" type="search" id="codes-search" placeholder="Search by name or link" aria-label="Search codes">
   <p class="muted" id="view-note" hidden>Codes stay here for 30 days, then they’re gone for good.</p>
   <ul class="hist" id="hist"></ul>
-  <div class="view-links"><button class="btn link-btn" type="button" id="archived-toggle" hidden>Archived</button><button class="btn link-btn" type="button" id="deleted-toggle" hidden>Recently deleted</button><button class="btn link-btn" type="button" id="back-toggle" hidden>← Back to my codes</button></div>
+  <div class="view-links"><button class="btn link-btn" type="button" data-guide>Free setup guide</button><button class="btn link-btn" type="button" id="archived-toggle" hidden>Archived</button><button class="btn link-btn" type="button" id="deleted-toggle" hidden>Recently deleted</button><button class="btn link-btn" type="button" id="back-toggle" hidden>← Back to my codes</button></div>
   <div class="drawer-foot">
     <button class="btn small" type="button" id="hist-clear">Clear list on this Mac</button>
     <div class="confirm" id="clear-confirm" role="alertdialog" aria-label="Confirm clear list" hidden>
@@ -570,14 +699,122 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
 
 <dialog class="drawer" id="dlg-track" aria-labelledby="t-track">
   <div class="drawer-head"><h2 id="t-track">Scan tracking</h2><button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
-  <p class="muted">Connects editable links and scan counts to your Cloudflare worker. Your codes are in My codes.</p>
+  <p class="muted">Connects editable links and scan stats to your free Cloudflare worker. New here? <button class="btn link-btn inline" type="button" data-guide>Follow the free guide</button></p>
   <form class="form" id="track-form" onsubmit="return false" autocomplete="off">
     <label class="field"><span class="lbl">Worker address</span><input class="input" id="tw-url" type="url" placeholder="https://qr-studio.your-name.workers.dev"><span class="err" data-err="tw-url"></span></label>
     <label class="field"><span class="lbl">Admin key</span><input class="input" id="tw-key" type="password"><span class="err" data-err="tw-key"></span></label>
     <div class="btn-row"><button class="btn primary small" type="button" id="tw-save">Save and test</button><span class="muted" id="tw-status"></span></div>
   </form>
+  <section class="guide" id="guide" aria-labelledby="t-guide">
+    <div class="guide-hero">
+      <span class="tag on">Free guide</span>
+      <h3 id="t-guide">Every premium QR feature, free</h3>
+      <p>Editable links, scan stats, your own logo and full design control are the features most QR tools put behind a monthly plan. In QR Studio they cost nothing: no sign-up, no ads, no watermark, and your scan data stays in your own free database. Follow these steps once and it's all yours.</p>
+      <div class="guide-progress"><span id="guide-count">0 of 7 done</span><span class="g-track"><i id="guide-bar"></i></span></div>
+    </div>
+    <ol class="guide-steps" id="guide-steps">
+      <li data-step="make"><details>
+        <summary><span class="g-num">1</span><span class="g-title"><b>Make and download a code</b><small>1 minute</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Pick what the code opens: a link, WiFi, a contact card, email, SMS, a call, WhatsApp, a map spot, an event or plain text.</li>
+            <li>Fill in the short form. The preview redraws as you type.</li>
+            <li>Look for <b>Scans well</b> under the code. QR Studio reads every code back at a large and a small size before you print it.</li>
+            <li>Download a PNG up to 4000 px, an SVG at any size, or a print-ready PDF at 300 dpi. It's saved in <b>My codes</b> too.</li>
+          </ol>
+          <p class="g-get">You get: 10 content types and sharp files for print, free.</p>
+        </div></details></li>
+      <li data-step="style"><details>
+        <summary><span class="g-num">2</span><span class="g-title"><b>Design it your way</b><small>2 minutes</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Under <b>Style</b>, pick solid, linear or radial color, or tap a preset.</li>
+            <li>Choose one of 5 dot patterns and 4 corner shapes, and give the corners their own color if you like.</li>
+            <li>Add a <b>Scan me</b> frame above, below or as a badge, with your own label and color.</li>
+            <li>Click <b>Save style</b> so every code from your team looks the same in one click.</li>
+          </ol>
+          <p class="g-get">You get: full brand control and reusable styles, free.</p>
+        </div></details></li>
+      <li data-step="logo"><details>
+        <summary><span class="g-num">3</span><span class="g-title"><b>Add your logo</b><small>1 minute</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Open <b>Logo</b> under Style and upload a PNG, JPG, SVG or WebP.</li>
+            <li>Set the size from 12% to 30%. Keep <b>Clear space behind logo</b> on for the cleanest look.</li>
+            <li>QR Studio switches to high error correction on its own, and the scan check tells you if the logo is too big.</li>
+          </ol>
+          <p class="g-get">You get: a branded code that still scans, free.</p>
+        </div></details></li>
+      <li data-step="tracking"><details>
+        <summary><span class="g-num">4</span><span class="g-title"><b>Turn on free scan tracking</b><small>About 10 minutes, once</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <p>Tracking runs on your own Cloudflare Worker and Cloudflare D1 database, both on Cloudflare's free plan (about 100,000 requests a day). Each scan saves the time, country and device type. No IP address and no cookies.</p>
+          <ol>
+            <li>Make a free account at <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">Cloudflare</a> and install <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 18 or newer.</li>
+            <li>Get the QR Studio code from <a href="https://github.com/yashjha-design/qr-studio" target="_blank" rel="noopener">GitHub</a>: click <b>Code</b>, then <b>Download ZIP</b>, and unzip it.</li>
+            <li>Open the <b>worker</b> folder in Terminal (Mac) or PowerShell (Windows) and run:
+              <div class="g-cmd"><pre><code>npm install
+npx wrangler login
+npx wrangler d1 create qr-studio</code></pre><button class="btn small" type="button" data-copy>Copy</button></div></li>
+            <li>The last command prints a <b>database_id</b>. Paste it into <b>wrangler.toml</b> in place of the one there.</li>
+            <li>Then run:
+              <div class="g-cmd"><pre><code>npm run db:remote
+npx wrangler secret put ADMIN_TOKEN
+npm run deploy</code></pre><button class="btn small" type="button" data-copy>Copy</button></div>
+              When it asks for <b>ADMIN_TOKEN</b>, type a long random password and keep it private. It stops anyone else from making links on your worker.</li>
+            <li>Paste the worker address that <b>deploy</b> prints and your admin key into the form at the top of this panel, then click <b>Save and test</b>.</li>
+          </ol>
+          <p class="g-get">You get: your own tracking server and database, free.</p>
+        </div></details></li>
+      <li data-step="editable"><details>
+        <summary><span class="g-num">5</span><span class="g-title"><b>Make an editable link</b><small>1 minute</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Pick <b>Link</b> and type the page the code should open.</li>
+            <li>Tick <b>Editable link</b>, then click <b>Make editable link</b>.</li>
+            <li>Download the code and print it. It opens a short link on your worker, which counts the scan and sends people on to your page.</li>
+          </ol>
+          <p class="g-get">You get: dynamic QR codes on a server you own, so they don’t stop when a subscription ends.</p>
+        </div></details></li>
+      <li data-step="change"><details>
+        <summary><span class="g-num">6</span><span class="g-title"><b>Send a printed code somewhere new</b><small>30 seconds</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Open <b>My codes</b> and click <b>Edit</b> on the code.</li>
+            <li>Type the new page, then click <b>Update printed code</b>. Every printed copy opens the new page at once, with no reprint.</li>
+            <li>Click <b>Link history</b> to see every page it has opened, and <b>Use again</b> to switch back.</li>
+          </ol>
+          <p class="g-get">You get: unlimited link changes with full history, free.</p>
+        </div></details></li>
+      <li data-step="stats"><details>
+        <summary><span class="g-num">7</span><span class="g-title"><b>See who scans, when and where</b><small>Anytime</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Click <b>Stats</b> under an editable link, or the chart icon next to it in <b>My codes</b>.</li>
+            <li>See all-time scans, the last 30 and 7 days, scans by day, devices, countries, time of day, day of the week and the latest 25 scans.</li>
+            <li>Click <b>Refresh</b> to pull in new scans. Times show in your own time zone.</li>
+          </ol>
+          <p class="g-get">You get: a full scan dashboard for every code, free.</p>
+        </div></details></li>
+    </ol>
+    <p class="guide-extra">More free extras: archive a code to hide it while printed copies keep working, restore deleted codes for 30 days, and use the same maker inside Figma with the plugin in the GitHub download.</p>
+  </section>
 </dialog>
 
+<dialog class="sheet" id="dlg-stats" aria-labelledby="t-stats">
+  <div class="sheet-head">
+    <div class="sheet-title">
+      <span class="tag on">Editable link</span>
+      <h2 id="t-stats">Scan stats</h2>
+      <small id="st-dest"></small>
+    </div>
+    <div class="sheet-acts">
+      <button class="btn small" type="button" id="st-refresh" aria-label="Refresh stats"><svg class="ic"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+  </div>
+  <div class="st-body" id="st-body" aria-live="polite"></div>
+</dialog>
 
 <script>window.QR_HOST = "figma";</script>
 <script>
@@ -13445,7 +13682,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   /* ---------------- storage (this Mac only) ---------------- */
   var KEY = 'qrstudio.v1';
   var Store = {
-    data: { styles: [], history: [], trash: [], settings: {}, last: null },
+    data: { styles: [], history: [], trash: [], settings: {}, guide: {}, last: null },
     load: function () {
       if (HOST === 'figma') {
         return new Promise(function (res) {
@@ -13567,10 +13804,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     var html = '<label class="check"><input type="checkbox" id="trk"' + (S.trackOn ? ' checked' : '') + '><span>Editable link <span class="hint">· change the page later, count scans</span></span></label>';
     if (S.trackOn) {
       if (!hasWorker()) {
-        html += '<p>Connect scan tracking first.</p><div><button class="btn small" type="button" data-open="dlg-track">Set up scan tracking</button></div>';
+        html += '<p>Connect your free scan tracking first. It takes about 10 minutes, once.</p><div class="track-line"><button class="btn small primary" type="button" data-guide="tracking">Open the free guide</button><button class="btn small" type="button" data-open="dlg-track">I have a worker</button></div>';
       } else if (S.track && ok && S.track.target === built.text) {
         html += '<div class="track-line">Code opens <a href="' + esc(S.track.short) + '" target="_blank" rel="noopener">' + esc(S.track.short) + '</a></div>' +
           '<div class="track-line"><span><span class="count" id="trk-count">' + (S.track.scans == null ? '…' : S.track.scans) + '</span> scans</span>' +
+          '<button class="btn small" type="button" id="trk-stats">' + icon('chart') + 'Stats</button>' +
           '<button class="btn small" type="button" id="trk-refresh">' + icon('refresh') + 'Refresh</button>' +
           '<button class="btn small" type="button" id="trk-hist" aria-expanded="' + !!S.histOpen + '">' + icon('clock') + 'Link history</button></div>' +
           (S.histOpen ? histHtml() : '');
@@ -13597,8 +13835,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       }, function (err) { toast(err.message); t.disabled = false; t.textContent = 'Update printed code'; });
     }
     else if (t.id === 'trk-refresh' && e.type === 'click') refreshTracked(true);
+    else if (t.id === 'trk-stats' && e.type === 'click') openStats(S.track, codeName());
     else if (t.id === 'trk-hist' && e.type === 'click') { S.histOpen = !S.histOpen; if (S.histOpen) loadLinkHistory(); else update(); }
     else if (t.dataset.histUrl && e.type === 'click') useOldLink(t);
+    else if (t.dataset.guide != null && e.type === 'click') openGuide(t.dataset.guide);
     else if (t.dataset.open && e.type === 'click') openDialog(t.dataset.open);
   }
   function api(path, opts) {
@@ -13658,6 +13898,186 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       S.track.scans = j.total; var c = $('#trk-count'); if (c) c.textContent = j.total;
       if (loud) toast(j.total + ' scans so far');
     }, function (err) { if (loud) toast(err.message); });
+  }
+
+  /* ---------------- scan stats (one editable link) ---------------- */
+  // Shows everything the worker saves for each scan: time, country and device type.
+  var statsFor = null, statsData = null, statsAllRecent = false;
+  var DEVICE_NAMES = { phone: 'Phone', desktop: 'Desktop', tablet: 'Tablet', unknown: 'Unknown' };
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames(undefined, { type: 'region' }); } catch (e) { /* older browser */ }
+  function countryName(c) {
+    if (!c || c === 'unknown' || c === 'XX') return 'Unknown';
+    if (c === 'T1') return 'Tor network';
+    try { return (regionNames && regionNames.of(c)) || c; } catch (e) { return c; }
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dayKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+  function pct(n, total) { if (!total) return '0%'; var p = n / total * 100; return (p > 0 && p < 1 ? '<1' : Math.round(p)) + '%'; }
+  function fmtNum(n) { return Number(n || 0).toLocaleString(); }
+  function shortDate(t) { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }
+  function longDate(t) { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function clock(t) { return new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+  function ago(t) {
+    var s = (Date.now() - t) / 1000, rtf;
+    try { rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }); } catch (e) { return longDate(t); }
+    if (s < 60) return 'Just now';
+    if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute');
+    if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour');
+    if (s < 86400 * 30) return rtf.format(-Math.round(s / 86400), 'day');
+    return longDate(t);
+  }
+  function whenLabel(t) {
+    var d = new Date(t), today = new Date(), y = new Date(); y.setDate(y.getDate() - 1);
+    if (dayKey(d) === dayKey(today)) return 'Today, ' + clock(t);
+    if (dayKey(d) === dayKey(y)) return 'Yesterday, ' + clock(t);
+    return shortDate(t) + ', ' + clock(t);
+  }
+  function hourLabel(h) {
+    var d = new Date(2026, 0, 1, h);
+    return d.toLocaleTimeString(undefined, { hour: 'numeric' });
+  }
+  function weekdayName(i, style) { return new Date(2026, 0, 4 + i).toLocaleDateString(undefined, { weekday: style || 'short' }); } // Jan 4 2026 is a Sunday
+
+  function openStats(track, name) {
+    if (!track) return;
+    if (!hasWorker()) { toast('Connect scan tracking to see stats.'); openDialog('dlg-track'); return; }
+    statsFor = { id: track.id, short: track.short, target: track.target, name: name }; statsData = null; statsAllRecent = false;
+    $('#t-stats').textContent = name || 'Scan stats';
+    $('#st-dest').textContent = track.target ? 'Opens ' + track.target.replace(/^https?:\/\//, '') : '';
+    renderStats();
+    var d = $('#dlg-stats'); if (!d.open) d.showModal();
+    loadStats();
+  }
+  function loadStats() {
+    if (!statsFor) return;
+    var id = statsFor.id, btn = $('#st-refresh');
+    btn.disabled = true;
+    api('/api/links/' + encodeURIComponent(id) + '?tz=' + (-new Date().getTimezoneOffset())).then(function (j) {
+      if (!statsFor || statsFor.id !== id) return;
+      statsData = j; btn.disabled = false; markGuide('stats');
+      if (j.url) { statsFor.target = j.url; $('#st-dest').textContent = 'Opens ' + j.url.replace(/^https?:\/\//, ''); }
+      if (S.track && S.track.id === id) { S.track.scans = j.total; var c = $('#trk-count'); if (c) c.textContent = j.total; }
+      if (serverLinks[id]) { serverLinks[id].scans = j.total; if ($('#dlg-history').open) renderCodes(); }
+      renderStats();
+    }, function (err) {
+      if (!statsFor || statsFor.id !== id) return;
+      btn.disabled = false; statsData = { error: err.message }; renderStats();
+    });
+  }
+
+  function barsHtml(items, opt) {
+    // items: [{ n, label, tip, now }]
+    var max = Math.max.apply(null, items.map(function (x) { return x.n; }).concat([0]));
+    return '<div class="bars' + (opt && opt.cls ? ' ' + opt.cls : '') + '">' + items.map(function (x) {
+      var h = max ? Math.max(x.n ? 4 : 0, Math.round(x.n / max * 100)) : 0;
+      return '<span class="bar' + (x.now ? ' now' : '') + (x.n && x.n === max ? ' peak' : '') + '" tabindex="-1" data-tip="' + esc(x.tip) + '">' +
+        '<i style="height:' + h + '%"></i></span>';
+    }).join('') + '</div>';
+  }
+  function meterRows(rows, total) {
+    // rows: [{ label, code, n }]
+    var max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
+    return '<ul class="meters">' + rows.map(function (r) {
+      return '<li><span class="m-label">' + (r.code ? '<span class="cc">' + esc(r.code) + '</span>' : '') + esc(r.label) + '</span>' +
+        '<span class="m-track"><i style="width:' + Math.max(2, Math.round(r.n / max * 100)) + '%"></i></span>' +
+        '<span class="m-num"><b class="count">' + fmtNum(r.n) + '</b><small>' + pct(r.n, total) + '</small></span></li>';
+    }).join('') + '</ul>';
+  }
+  function card(title, sub, body, cls) {
+    return '<section class="st-card' + (cls ? ' ' + cls : '') + '"><header><h3>' + esc(title) + '</h3>' + (sub ? '<small>' + sub + '</small>' : '') + '</header>' + body + '</section>';
+  }
+
+  function renderStats() {
+    var body = $('#st-body'), j = statsData;
+    if (!j) { body.innerHTML = '<div class="st-loading">' + icon('clock') + 'Loading scans…</div>'; return; }
+    if (j.error) {
+      body.innerHTML = '<div class="st-empty">' + icon('alert') + '<b>Couldn’t load the stats</b><span>' + esc(j.error) + '</span></div>';
+      return;
+    }
+    var total = j.total || 0, days = j.days || [], since30 = 0;
+    // fill in every day of the last 30, including days with no scans
+    var byDay = {}; days.forEach(function (d) { byDay[d.day] = d.n; });
+    var series = [], d0 = new Date(); d0.setHours(12, 0, 0, 0);
+    for (var i = 29; i >= 0; i--) {
+      var d = new Date(d0); d.setDate(d.getDate() - i);
+      var k = dayKey(d), n = byDay[k] || 0; since30 += n;
+      series.push({ key: k, date: d, n: n });
+    }
+    var last30 = j.last_30 != null ? j.last_30 : since30;
+    var last7 = j.last_7 != null ? j.last_7 : series.slice(-7).reduce(function (a, x) { return a + x.n; }, 0);
+    var lastScan = j.last_scan || (j.recent && j.recent[0] && j.recent[0].at) || (serverLinks[j.id] && serverLinks[j.id].last_scan) || null;
+    var newer = j.hours != null && j.recent != null; // the worker before Dec 2026 sends days, countries and devices only
+
+    var kpis = '<dl class="kpis">' +
+      '<div class="kpi main"><dt>All scans</dt><dd>' + fmtNum(total) + '</dd>' + (j.first_scan ? '<small>Since ' + esc(longDate(j.first_scan)) + '</small>' : '<small>Since the code was made</small>') + '</div>' +
+      '<div class="kpi"><dt>Last 30 days</dt><dd>' + fmtNum(last30) + '</dd></div>' +
+      '<div class="kpi"><dt>Last 7 days</dt><dd>' + fmtNum(last7) + '</dd></div>' +
+      '<div class="kpi"><dt>Last scan</dt><dd class="txt">' + (lastScan ? esc(ago(lastScan)) : (total ? '–' : 'None yet')) + '</dd>' + (lastScan ? '<small>' + esc(whenLabel(lastScan)) + '</small>' : '') + '</div>' +
+      '</dl>';
+
+    if (!total) {
+      body.innerHTML = kpis + '<div class="st-empty">' + icon('chart') + '<b>No scans yet</b><span>Print or share the code. Each scan shows up here with its time, country and device.</span></div>' + privacyNote(j);
+      return;
+    }
+
+    // by day
+    var peak = series.reduce(function (a, x) { return x.n > a.n ? x : a; }, { n: 0 });
+    var dayBars = barsHtml(series.map(function (x, i) {
+      return { n: x.n, now: i === series.length - 1, tip: (i === series.length - 1 ? 'Today' : shortDate(x.date)) + ' · ' + plural(x.n, 'scan') };
+    }), { cls: 'days' });
+    var dayAxis = '<div class="axis"><span>' + esc(shortDate(series[0].date)) + '</span><span>' + esc(shortDate(series[15].date)) + '</span><span>Today</span></div>';
+    var daySub = last30 ? 'Busiest: ' + esc(shortDate(peak.date)) + ', ' + plural(peak.n, 'scan') : 'No scans in the last 30 days';
+    var html = kpis + card('Scans by day', daySub, '<div class="chart" role="img" aria-label="' + esc(plural(last30, 'scan') + ' in the last 30 days. ' + daySub) + '">' + dayBars + dayAxis + '</div>', 'wide');
+
+    // devices + countries
+    var devs = (j.devices || []).map(function (x) { return { label: DEVICE_NAMES[x.device] || (x.device ? x.device.charAt(0).toUpperCase() + x.device.slice(1) : 'Unknown'), n: x.n }; });
+    var phone = (j.devices || []).filter(function (x) { return x.device === 'phone'; })[0];
+    var devSub = phone ? pct(phone.n, total) + ' on a phone' : '';
+    var ctry = (j.countries || []).map(function (x) { return { label: countryName(x.country), code: x.country && x.country !== 'unknown' ? x.country : '', n: x.n }; });
+    var listed = ctry.reduce(function (a, x) { return a + x.n; }, 0);
+    if (total > listed) ctry.push({ label: 'Other countries', n: total - listed });
+    var nC = j.country_count != null ? j.country_count : ctry.filter(function (x) { return x.code; }).length;
+    html += '<div class="st-pair">' +
+      card('Devices', devSub, meterRows(devs, total)) +
+      card('Countries', nC ? plural(nC, 'country', 'countries') : '', meterRows(ctry, total)) + '</div>';
+
+    if (newer) {
+      // time of day + weekday, in the viewer's time zone
+      var hours = []; for (var h = 0; h < 24; h++) hours.push(0);
+      j.hours.forEach(function (x) { hours[x.hour] = x.n; });
+      var topH = hours.indexOf(Math.max.apply(null, hours));
+      var hourBars = barsHtml(hours.map(function (n, h) { return { n: n, tip: hourLabel(h) + '–' + hourLabel((h + 1) % 24) + ' · ' + plural(n, 'scan') }; }), { cls: 'hours' });
+      var hourAxis = '<div class="axis"><span>' + esc(hourLabel(0)) + '</span><span>' + esc(hourLabel(6)) + '</span><span>' + esc(hourLabel(12)) + '</span><span>' + esc(hourLabel(18)) + '</span><span>' + esc(hourLabel(0)) + '</span></div>';
+      var wk = [0, 0, 0, 0, 0, 0, 0]; j.weekdays.forEach(function (x) { wk[x.weekday] = x.n; });
+      var order = [1, 2, 3, 4, 5, 6, 0]; // Monday first
+      var topW = wk.indexOf(Math.max.apply(null, wk));
+      var wkBars = barsHtml(order.map(function (w) { return { n: wk[w], tip: weekdayName(w, 'long') + ' · ' + plural(wk[w], 'scan') }; }), { cls: 'week' });
+      var wkAxis = '<div class="axis seven">' + order.map(function (w) { return '<span>' + esc(weekdayName(w, 'narrow')) + '</span>'; }).join('') + '</div>';
+      html += '<div class="st-pair">' +
+        card('Time of day', 'Most scans ' + esc(hourLabel(topH)) + '–' + esc(hourLabel((topH + 1) % 24)), '<div class="chart" role="img" aria-label="Scans by hour of the day. Most scans between ' + esc(hourLabel(topH)) + ' and ' + esc(hourLabel((topH + 1) % 24)) + '.">' + hourBars + hourAxis + '</div>') +
+        card('Day of the week', 'Busiest on ' + esc(weekdayName(topW, 'long')), '<div class="chart" role="img" aria-label="Scans by day of the week. Busiest on ' + esc(weekdayName(topW, 'long')) + '.">' + wkBars + wkAxis + '</div>') +
+        '</div>';
+
+      // latest scans
+      var rec = j.recent || [], shown = statsAllRecent ? rec : rec.slice(0, 8);
+      var rows = shown.map(function (x) {
+        return '<li><span class="r-when">' + esc(whenLabel(x.at)) + '</span>' +
+          '<span class="r-where">' + (x.country && x.country !== 'unknown' ? '<span class="cc">' + esc(x.country) + '</span>' : '') + esc(countryName(x.country)) + '</span>' +
+          '<span class="r-dev">' + esc(DEVICE_NAMES[x.device] || x.device || 'Unknown') + '</span></li>';
+      }).join('');
+      var more = rec.length > 8 ? '<button class="btn link-btn" type="button" id="st-more">' + (statsAllRecent ? 'Show fewer' : 'Show latest ' + rec.length) + '</button>' : '';
+      html += card('Latest scans', rec.length < total ? 'Newest ' + rec.length + ' of ' + fmtNum(total) : '', '<ul class="recent">' + rows + '</ul>' + more, 'wide');
+    } else {
+      html += '<div class="st-note">' + icon('alert') + '<span>Time of day, day of the week and the latest scans show here once your worker is updated. Run <code>npm run deploy</code> in the worker folder. <button class="btn link-btn inline" type="button" data-guide="tracking">See the guide</button></span></div>';
+    }
+    body.innerHTML = html + privacyNote(j);
+  }
+  function privacyNote(j) {
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* skip */ }
+    return '<p class="st-foot">Saved with each scan: time, country and device type. Never saved: IP address, cookies.' + (tz ? ' Times are in your time zone (' + esc(tz.replace(/_/g, ' ')) + ').' : '') + ' <button class="btn link-btn inline" type="button" data-guide="stats">Free setup guide</button></p>';
   }
 
   /* ---------------- style controls ---------------- */
@@ -14112,7 +14532,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       } else if (view === 'archived') {
         acts = '<button class="btn small" type="button" data-unarchive>Move back</button>';
       } else {
-        acts = '<button class="btn small" type="button" data-edit-code>Edit</button><button class="icon-btn" type="button" data-del-code aria-label="Delete ' + esc(name) + '">' + icon('trash') + '</button>';
+        acts = (x.track && srv ? '<button class="icon-btn" type="button" data-stats title="Scan stats" aria-label="Scan stats for ' + esc(name) + '">' + icon('chart') + '</button>' : '') +
+          '<button class="btn small" type="button" data-edit-code>Edit</button><button class="icon-btn" type="button" data-del-code aria-label="Delete ' + esc(name) + '">' + icon('trash') + '</button>';
       }
       return '<li class="code" data-code="' + esc(x.id) + '">' + thumb(x.text, x.style, 56) +
         '<div class="meta"><b class="name">' + esc(name) + '</b>' +
@@ -14208,6 +14629,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if (x.remote) { x = Object.assign({}, x, { id: null }); }
       editCode(x);
       if (!x.id) { S.codeId = null; S.name = x.name; $('#code-name').value = x.name; saveCodeRemote(x); }
+    } else if (e.target.closest('[data-stats]')) {
+      var sl = serverLinks[x.track.id];
+      openStats({ id: x.track.id, short: x.track.short, target: sl ? sl.url : x.track.target }, x.name || defaultNameFor(x));
     } else if (e.target.closest('[data-del-code]')) {
       confirmDel = confirmDel === x.id ? null : x.id; renderCodes();
     } else if (e.target.closest('[data-del-no]')) {
@@ -14242,6 +14666,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
   // keep this Mac's copies in step with a link's new destination
   function linkChanged(id, url) {
+    markGuide('change');
     if (S.track && S.track.id === id) {
       S.track.target = url; S.data.link.url = url;
       if (S.type === 'link') buildForm();
@@ -14274,11 +14699,56 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }, function (err) { $('#tw-status').textContent = err.message; });
   }
 
+  /* ---------------- free setup guide (in the Scan tracking panel) ---------------- */
+  // Steps tick themselves off as the person uses each feature.
+  function guideDone() {
+    var h = Store.data.history, g = Store.data.guide || {};
+    return {
+      make: h.length > 0,
+      style: Store.data.styles.length > 0,
+      logo: !!S.style.logo || h.some(function (x) { return x.style && x.style.logo; }),
+      tracking: hasWorker(),
+      editable: h.some(function (x) { return !!x.track; }),
+      change: !!g.change,
+      stats: !!g.stats
+    };
+  }
+  function markGuide(step) {
+    Store.data.guide = Store.data.guide || {};
+    if (Store.data.guide[step]) return;
+    Store.data.guide[step] = Date.now(); Store.save();
+  }
+  function renderGuide(openStep) {
+    var done = guideDone(), items = $$('#guide-steps > li'), n = 0, firstOpen = null;
+    items.forEach(function (li, i) {
+      var ok = !!done[li.dataset.step];
+      if (ok) n++; else if (!firstOpen) firstOpen = li;
+      li.classList.toggle('done', ok);
+      $('.g-state', li).innerHTML = ok ? icon('check') + '<span>Done</span>' : '';
+      $('.g-num', li).innerHTML = ok ? icon('check') : String(i + 1);
+    });
+    $('#guide-count').textContent = n === items.length ? 'All ' + n + ' done. You have every feature, free.' : n + ' of ' + items.length + ' done';
+    $('#guide-bar').style.width = Math.round(n / items.length * 100) + '%';
+    var target = openStep ? $('#guide-steps > li[data-step="' + openStep + '"]') : firstOpen;
+    var anyOpen = items.some(function (li) { return $('details', li).open; });
+    if (target && !anyOpen) $('details', target).open = true;
+    return target;
+  }
+  function openGuide(step) {
+    if (!$('#dlg-track').open) openDialog('dlg-track');
+    var target = renderGuide(step || (hasWorker() ? null : 'tracking'));
+    if (step && target) {
+      $$('#guide-steps details').forEach(function (x) { x.open = false; });
+      $('details', target).open = true;
+    }
+    setTimeout(function () { (target || $('#guide')).scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+  }
+
   /* ---------------- dialogs ---------------- */
   function openDialog(id) {
     var d = document.getElementById(id); if (!d) return;
     if (id === 'dlg-history') openCodes();
-    if (id === 'dlg-track') renderTrackDialog();
+    if (id === 'dlg-track') { renderTrackDialog(); renderGuide(); }
     d.showModal();
   }
 
@@ -14329,6 +14799,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
     document.addEventListener('click', function (e) {
       var o = e.target.closest('[data-open]'); if (o && !o.closest('#track-box')) openDialog(o.dataset.open);
+      var gd = e.target.closest('[data-guide]'); if (gd && !gd.closest('#track-box')) openGuide(gd.dataset.guide);
+      var cp = e.target.closest('[data-copy]');
+      if (cp) {
+        var txt = cp.parentNode.querySelector('code').textContent;
+        var copied = function () { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy'; }, 1600); };
+        var manual = function () { toast('Select the commands and copy them by hand.'); };
+        try { navigator.clipboard.writeText(txt).then(copied, manual); } catch (er) { manual(); }
+      }
       var c = e.target.closest('[data-close]'); if (c) c.closest('dialog').close();
       if (e.target.tagName === 'DIALOG') e.target.close();
     });
@@ -14355,6 +14833,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     $$('dialog').forEach(function (d) {
       d.addEventListener('close', function () { var t = $('#toast'); if (d.contains(t)) document.body.appendChild(t); });
     });
+    $('#st-refresh').addEventListener('click', loadStats);
+    $('#st-body').addEventListener('click', function (e) {
+      if (e.target.closest('#st-more')) { statsAllRecent = !statsAllRecent; renderStats(); }
+    });
+    $('#dlg-stats').addEventListener('close', function () { statsFor = null; statsData = null; });
     $('#tw-save').addEventListener('click', saveWorker);
     $('#new-code').addEventListener('click', newCode);
     $('#code-name').addEventListener('input', function (e) { S.name = e.target.value.slice(0, 60); });
@@ -14381,6 +14864,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       Store.data.history = saved.history || [];
       Store.data.trash = saved.trash || [];
       Store.data.settings = saved.settings || {};
+      Store.data.guide = saved.guide || {};
       var l = saved.last;
       if (l) {
         if (QRCore.typeById(l.type)) S.type = l.type;
