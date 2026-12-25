@@ -497,6 +497,11 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
   .guide-hero { padding: 16px; }
 }
 
+.g-deploy { justify-self: start; text-decoration: none; }
+.g-more { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 8px; }
+.g-more > summary { cursor: pointer; font-weight: 600; color: var(--ink-2); font-size: 13px; }
+.g-more p { margin: 0; }
+
 </style>
 </head>
 <body>
@@ -709,7 +714,7 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
     <div class="guide-hero">
       <span class="tag on">Free guide</span>
       <h3 id="t-guide">Every premium QR feature, free</h3>
-      <p>Editable links, scan stats, your own logo and full design control are the features most QR tools put behind a monthly plan. In QR Studio they cost nothing: no sign-up, no ads, no watermark, and your scan data stays in your own free database. Follow these steps once and it's all yours.</p>
+      <p>Editable links, scan stats, logos and full design control usually come with a monthly plan. Here they're free: no sign-up, no ads, no watermark. Seven short steps and it's all yours.</p>
       <div class="guide-progress"><span id="guide-count">0 of 7 done</span><span class="g-track"><i id="guide-bar"></i></span></div>
     </div>
     <ol class="guide-steps" id="guide-steps">
@@ -746,25 +751,27 @@ select.input { appearance: none; padding-right: 34px; background-image: url("dat
           <p class="g-get">You get: a branded code that still scans, free.</p>
         </div></details></li>
       <li data-step="tracking"><details>
-        <summary><span class="g-num">4</span><span class="g-title"><b>Turn on free scan tracking</b><small>About 10 minutes, once</small></span><span class="g-state"></span></summary>
+        <summary><span class="g-num">4</span><span class="g-title"><b>Turn on free scan tracking</b><small>About 5 minutes, once. No coding.</small></span><span class="g-state"></span></summary>
         <div class="g-body">
-          <p>Tracking runs on your own Cloudflare Worker and Cloudflare D1 database, both on Cloudflare's free plan (about 100,000 requests a day). Each scan saves the time, country and device type. No IP address and no cookies.</p>
+          <p>One click sets up your own free tracking server on Cloudflare. It saves the time, country and device of each scan. No IP address, no cookies.</p>
+          <a class="btn primary g-deploy" href="https://deploy.workers.cloudflare.com/?url=https://github.com/yashjha-design/qr-studio/tree/main/worker" target="_blank" rel="noopener">Deploy to Cloudflare</a>
           <ol>
-            <li>Make a free account at <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">Cloudflare</a> and install <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> 18 or newer.</li>
-            <li>Get the QR Studio code from <a href="https://github.com/yashjha-design/qr-studio" target="_blank" rel="noopener">GitHub</a>: click <b>Code</b>, then <b>Download ZIP</b>, and unzip it.</li>
-            <li>Open the <b>worker</b> folder in Terminal (Mac) or PowerShell (Windows) and run:
-              <div class="g-cmd"><pre><code>npm install
-npx wrangler login
-npx wrangler d1 create qr-studio</code></pre><button class="btn small" type="button" data-copy>Copy</button></div></li>
-            <li>The last command prints a <b>database_id</b>. Paste it into <b>wrangler.toml</b> in place of the one there.</li>
-            <li>Then run:
-              <div class="g-cmd"><pre><code>npm run db:remote
-npx wrangler secret put ADMIN_TOKEN
-npm run deploy</code></pre><button class="btn small" type="button" data-copy>Copy</button></div>
-              When it asks for <b>ADMIN_TOKEN</b>, type a long random password and keep it private. It stops anyone else from making links on your worker.</li>
-            <li>Paste the worker address that <b>deploy</b> prints and your admin key into the form at the top of this panel, then click <b>Save and test</b>.</li>
+            <li>Click <b>Deploy to Cloudflare</b>. It opens in a new tab.</li>
+            <li>Sign in to Cloudflare and GitHub when it asks. If you don't have them, both accounts are free.</li>
+            <li>In the <b>ADMIN_TOKEN</b> box, type a password you will remember. This is your admin key. Leave everything else as it is and deploy.</li>
+            <li>When it's done, copy your worker address. It ends in <b>workers.dev</b>.</li>
+            <li>Paste the address and your password into the form at the top of this panel, then click <b>Save and test</b>.</li>
           </ol>
           <p class="g-get">You get: your own tracking server and database, free.</p>
+          <details class="g-more"><summary>Prefer the command line?</summary>
+            <p>In the <b>worker</b> folder of the <a href="https://github.com/yashjha-design/qr-studio" target="_blank" rel="noopener">GitHub download</a>, with Node.js 18 or newer:</p>
+            <div class="g-cmd"><pre><code>npm install
+npx wrangler login
+npx wrangler d1 create qr-studio
+npx wrangler secret put ADMIN_TOKEN
+npm run deploy</code></pre><button class="btn small" type="button" data-copy>Copy</button></div>
+            <p>Paste the <b>database_id</b> from the third command into <b>wrangler.toml</b> before you deploy.</p>
+          </details>
         </div></details></li>
       <li data-step="editable"><details>
         <summary><span class="g-num">5</span><span class="g-title"><b>Make an editable link</b><small>1 minute</small></span><span class="g-state"></span></summary>
