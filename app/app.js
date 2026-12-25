@@ -139,6 +139,7 @@
       } else if (S.track && ok && S.track.target === built.text) {
         html += '<div class="track-line">Code opens <a href="' + esc(S.track.short) + '" target="_blank" rel="noopener">' + esc(S.track.short) + '</a></div>' +
           '<div class="track-line"><span><span class="count" id="trk-count">' + (S.track.scans == null ? '…' : S.track.scans) + '</span> scans</span>' +
+          '<button class="btn small" type="button" id="trk-stats">' + icon('chart') + 'Stats</button>' +
           '<button class="btn small" type="button" id="trk-refresh">' + icon('refresh') + 'Refresh</button>' +
           '<button class="btn small" type="button" id="trk-hist" aria-expanded="' + !!S.histOpen + '">' + icon('clock') + 'Link history</button></div>' +
           (S.histOpen ? histHtml() : '');
@@ -165,6 +166,7 @@
       }, function (err) { toast(err.message); t.disabled = false; t.textContent = 'Update printed code'; });
     }
     else if (t.id === 'trk-refresh' && e.type === 'click') refreshTracked(true);
+    else if (t.id === 'trk-stats' && e.type === 'click') openStats(S.track, codeName());
     else if (t.id === 'trk-hist' && e.type === 'click') { S.histOpen = !S.histOpen; if (S.histOpen) loadLinkHistory(); else update(); }
     else if (t.dataset.histUrl && e.type === 'click') useOldLink(t);
     else if (t.dataset.open && e.type === 'click') openDialog(t.dataset.open);
@@ -226,6 +228,186 @@
       S.track.scans = j.total; var c = $('#trk-count'); if (c) c.textContent = j.total;
       if (loud) toast(j.total + ' scans so far');
     }, function (err) { if (loud) toast(err.message); });
+  }
+
+  /* ---------------- scan stats (one editable link) ---------------- */
+  // Shows everything the worker saves for each scan: time, country and device type.
+  var statsFor = null, statsData = null, statsAllRecent = false;
+  var DEVICE_NAMES = { phone: 'Phone', desktop: 'Desktop', tablet: 'Tablet', unknown: 'Unknown' };
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames(undefined, { type: 'region' }); } catch (e) { /* older browser */ }
+  function countryName(c) {
+    if (!c || c === 'unknown' || c === 'XX') return 'Unknown';
+    if (c === 'T1') return 'Tor network';
+    try { return (regionNames && regionNames.of(c)) || c; } catch (e) { return c; }
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dayKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+  function pct(n, total) { if (!total) return '0%'; var p = n / total * 100; return (p > 0 && p < 1 ? '<1' : Math.round(p)) + '%'; }
+  function fmtNum(n) { return Number(n || 0).toLocaleString(); }
+  function shortDate(t) { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }
+  function longDate(t) { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function clock(t) { return new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+  function ago(t) {
+    var s = (Date.now() - t) / 1000, rtf;
+    try { rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }); } catch (e) { return longDate(t); }
+    if (s < 60) return 'Just now';
+    if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute');
+    if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour');
+    if (s < 86400 * 30) return rtf.format(-Math.round(s / 86400), 'day');
+    return longDate(t);
+  }
+  function whenLabel(t) {
+    var d = new Date(t), today = new Date(), y = new Date(); y.setDate(y.getDate() - 1);
+    if (dayKey(d) === dayKey(today)) return 'Today, ' + clock(t);
+    if (dayKey(d) === dayKey(y)) return 'Yesterday, ' + clock(t);
+    return shortDate(t) + ', ' + clock(t);
+  }
+  function hourLabel(h) {
+    var d = new Date(2026, 0, 1, h);
+    return d.toLocaleTimeString(undefined, { hour: 'numeric' });
+  }
+  function weekdayName(i, style) { return new Date(2026, 0, 4 + i).toLocaleDateString(undefined, { weekday: style || 'short' }); } // Jan 4 2026 is a Sunday
+
+  function openStats(track, name) {
+    if (!track) return;
+    if (!hasWorker()) { toast('Connect scan tracking to see stats.'); openDialog('dlg-track'); return; }
+    statsFor = { id: track.id, short: track.short, target: track.target, name: name }; statsData = null; statsAllRecent = false;
+    $('#t-stats').textContent = name || 'Scan stats';
+    $('#st-dest').textContent = track.target ? 'Opens ' + track.target.replace(/^https?:\/\//, '') : '';
+    renderStats();
+    var d = $('#dlg-stats'); if (!d.open) d.showModal();
+    loadStats();
+  }
+  function loadStats() {
+    if (!statsFor) return;
+    var id = statsFor.id, btn = $('#st-refresh');
+    btn.disabled = true;
+    api('/api/links/' + encodeURIComponent(id) + '?tz=' + (-new Date().getTimezoneOffset())).then(function (j) {
+      if (!statsFor || statsFor.id !== id) return;
+      statsData = j; btn.disabled = false;
+      if (j.url) { statsFor.target = j.url; $('#st-dest').textContent = 'Opens ' + j.url.replace(/^https?:\/\//, ''); }
+      if (S.track && S.track.id === id) { S.track.scans = j.total; var c = $('#trk-count'); if (c) c.textContent = j.total; }
+      if (serverLinks[id]) { serverLinks[id].scans = j.total; if ($('#dlg-history').open) renderCodes(); }
+      renderStats();
+    }, function (err) {
+      if (!statsFor || statsFor.id !== id) return;
+      btn.disabled = false; statsData = { error: err.message }; renderStats();
+    });
+  }
+
+  function barsHtml(items, opt) {
+    // items: [{ n, label, tip, now }]
+    var max = Math.max.apply(null, items.map(function (x) { return x.n; }).concat([0]));
+    return '<div class="bars' + (opt && opt.cls ? ' ' + opt.cls : '') + '">' + items.map(function (x) {
+      var h = max ? Math.max(x.n ? 4 : 0, Math.round(x.n / max * 100)) : 0;
+      return '<span class="bar' + (x.now ? ' now' : '') + (x.n && x.n === max ? ' top' : '') + '" tabindex="-1" data-tip="' + esc(x.tip) + '">' +
+        '<i style="height:' + h + '%"></i></span>';
+    }).join('') + '</div>';
+  }
+  function meterRows(rows, total) {
+    // rows: [{ label, code, n }]
+    var max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
+    return '<ul class="meters">' + rows.map(function (r) {
+      return '<li><span class="m-label">' + (r.code ? '<span class="cc">' + esc(r.code) + '</span>' : '') + esc(r.label) + '</span>' +
+        '<span class="m-track"><i style="width:' + Math.max(2, Math.round(r.n / max * 100)) + '%"></i></span>' +
+        '<span class="m-num"><b class="count">' + fmtNum(r.n) + '</b><small>' + pct(r.n, total) + '</small></span></li>';
+    }).join('') + '</ul>';
+  }
+  function card(title, sub, body, cls) {
+    return '<section class="st-card' + (cls ? ' ' + cls : '') + '"><header><h3>' + esc(title) + '</h3>' + (sub ? '<small>' + sub + '</small>' : '') + '</header>' + body + '</section>';
+  }
+
+  function renderStats() {
+    var body = $('#st-body'), j = statsData;
+    if (!j) { body.innerHTML = '<div class="st-loading">' + icon('clock') + 'Loading scans…</div>'; return; }
+    if (j.error) {
+      body.innerHTML = '<div class="st-empty">' + icon('alert') + '<b>Couldn’t load the stats</b><span>' + esc(j.error) + '</span></div>';
+      return;
+    }
+    var total = j.total || 0, days = j.days || [], since30 = 0;
+    // fill in every day of the last 30, including days with no scans
+    var byDay = {}; days.forEach(function (d) { byDay[d.day] = d.n; });
+    var series = [], d0 = new Date(); d0.setHours(12, 0, 0, 0);
+    for (var i = 29; i >= 0; i--) {
+      var d = new Date(d0); d.setDate(d.getDate() - i);
+      var k = dayKey(d), n = byDay[k] || 0; since30 += n;
+      series.push({ key: k, date: d, n: n });
+    }
+    var last30 = j.last_30 != null ? j.last_30 : since30;
+    var last7 = j.last_7 != null ? j.last_7 : series.slice(-7).reduce(function (a, x) { return a + x.n; }, 0);
+    var lastScan = j.last_scan || (j.recent && j.recent[0] && j.recent[0].at) || (serverLinks[j.id] && serverLinks[j.id].last_scan) || null;
+    var newer = j.hours != null && j.recent != null; // the worker before Dec 2026 sends days, countries and devices only
+
+    var kpis = '<dl class="kpis">' +
+      '<div class="kpi main"><dt>All scans</dt><dd>' + fmtNum(total) + '</dd>' + (j.first_scan ? '<small>Since ' + esc(longDate(j.first_scan)) + '</small>' : '<small>Since the code was made</small>') + '</div>' +
+      '<div class="kpi"><dt>Last 30 days</dt><dd>' + fmtNum(last30) + '</dd></div>' +
+      '<div class="kpi"><dt>Last 7 days</dt><dd>' + fmtNum(last7) + '</dd></div>' +
+      '<div class="kpi"><dt>Last scan</dt><dd class="txt">' + (lastScan ? esc(ago(lastScan)) : 'None yet') + '</dd>' + (lastScan ? '<small>' + esc(whenLabel(lastScan)) + '</small>' : '') + '</div>' +
+      '</dl>';
+
+    if (!total) {
+      body.innerHTML = kpis + '<div class="st-empty">' + icon('chart') + '<b>No scans yet</b><span>Print or share the code. Each scan shows up here with its time, country and device.</span></div>' + privacyNote(j);
+      return;
+    }
+
+    // by day
+    var peak = series.reduce(function (a, x) { return x.n > a.n ? x : a; }, { n: 0 });
+    var dayBars = barsHtml(series.map(function (x, i) {
+      return { n: x.n, now: i === series.length - 1, tip: (i === series.length - 1 ? 'Today' : shortDate(x.date)) + ' · ' + plural(x.n, 'scan') };
+    }), { cls: 'days' });
+    var dayAxis = '<div class="axis"><span>' + esc(shortDate(series[0].date)) + '</span><span>' + esc(shortDate(series[15].date)) + '</span><span>Today</span></div>';
+    var daySub = last30 ? 'Busiest: ' + esc(shortDate(peak.date)) + ', ' + plural(peak.n, 'scan') : 'No scans in the last 30 days';
+    var html = kpis + card('Scans by day', daySub, '<div class="chart" role="img" aria-label="' + esc(plural(last30, 'scan') + ' in the last 30 days. ' + daySub) + '">' + dayBars + dayAxis + '</div>', 'wide');
+
+    // devices + countries
+    var devs = (j.devices || []).map(function (x) { return { label: DEVICE_NAMES[x.device] || (x.device ? x.device.charAt(0).toUpperCase() + x.device.slice(1) : 'Unknown'), n: x.n }; });
+    var phone = (j.devices || []).filter(function (x) { return x.device === 'phone'; })[0];
+    var devSub = phone ? pct(phone.n, total) + ' on a phone' : '';
+    var ctry = (j.countries || []).map(function (x) { return { label: countryName(x.country), code: x.country && x.country !== 'unknown' ? x.country : '', n: x.n }; });
+    var listed = ctry.reduce(function (a, x) { return a + x.n; }, 0);
+    if (total > listed) ctry.push({ label: 'Other countries', n: total - listed });
+    var nC = j.country_count != null ? j.country_count : ctry.filter(function (x) { return x.code; }).length;
+    html += '<div class="st-pair">' +
+      card('Devices', devSub, meterRows(devs, total)) +
+      card('Countries', nC ? plural(nC, 'country', 'countries') : '', meterRows(ctry, total)) + '</div>';
+
+    if (newer) {
+      // time of day + weekday, in the viewer's time zone
+      var hours = []; for (var h = 0; h < 24; h++) hours.push(0);
+      j.hours.forEach(function (x) { hours[x.hour] = x.n; });
+      var topH = hours.indexOf(Math.max.apply(null, hours));
+      var hourBars = barsHtml(hours.map(function (n, h) { return { n: n, tip: hourLabel(h) + '–' + hourLabel((h + 1) % 24) + ' · ' + plural(n, 'scan') }; }), { cls: 'hours' });
+      var hourAxis = '<div class="axis"><span>' + esc(hourLabel(0)) + '</span><span>' + esc(hourLabel(6)) + '</span><span>' + esc(hourLabel(12)) + '</span><span>' + esc(hourLabel(18)) + '</span></div>';
+      var wk = [0, 0, 0, 0, 0, 0, 0]; j.weekdays.forEach(function (x) { wk[x.weekday] = x.n; });
+      var order = [1, 2, 3, 4, 5, 6, 0]; // Monday first
+      var topW = wk.indexOf(Math.max.apply(null, wk));
+      var wkBars = barsHtml(order.map(function (w) { return { n: wk[w], tip: weekdayName(w, 'long') + ' · ' + plural(wk[w], 'scan') }; }), { cls: 'week' });
+      var wkAxis = '<div class="axis seven">' + order.map(function (w) { return '<span>' + esc(weekdayName(w, 'narrow')) + '</span>'; }).join('') + '</div>';
+      html += '<div class="st-pair">' +
+        card('Time of day', 'Most scans ' + esc(hourLabel(topH)) + '–' + esc(hourLabel((topH + 1) % 24)), '<div class="chart" role="img" aria-label="Scans by hour of the day. Most scans between ' + esc(hourLabel(topH)) + ' and ' + esc(hourLabel((topH + 1) % 24)) + '.">' + hourBars + hourAxis + '</div>') +
+        card('Day of the week', 'Busiest on ' + esc(weekdayName(topW, 'long')), '<div class="chart" role="img" aria-label="Scans by day of the week. Busiest on ' + esc(weekdayName(topW, 'long')) + '.">' + wkBars + wkAxis + '</div>') +
+        '</div>';
+
+      // latest scans
+      var rec = j.recent || [], shown = statsAllRecent ? rec : rec.slice(0, 8);
+      var rows = shown.map(function (x) {
+        return '<li><span class="r-when">' + esc(whenLabel(x.at)) + '</span>' +
+          '<span class="r-where">' + (x.country && x.country !== 'unknown' ? '<span class="cc">' + esc(x.country) + '</span>' : '') + esc(countryName(x.country)) + '</span>' +
+          '<span class="r-dev">' + esc(DEVICE_NAMES[x.device] || x.device || 'Unknown') + '</span></li>';
+      }).join('');
+      var more = rec.length > 8 ? '<button class="btn link-btn" type="button" id="st-more">' + (statsAllRecent ? 'Show fewer' : 'Show latest ' + rec.length) + '</button>' : '';
+      html += card('Latest scans', rec.length < total ? 'Newest ' + rec.length + ' of ' + fmtNum(total) : '', '<ul class="recent">' + rows + '</ul>' + more, 'wide');
+    } else {
+      html += '<div class="st-note">' + icon('alert') + '<span>Time of day, day of the week and the latest scans show here once your worker is updated. Run <code>npm run deploy</code> in the worker folder.</span></div>';
+    }
+    body.innerHTML = html + privacyNote(j);
+  }
+  function privacyNote(j) {
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* skip */ }
+    return '<p class="st-foot">Saved with each scan: time, country and device type. Never saved: IP address, cookies.' + (tz ? ' Times are in your time zone (' + esc(tz.replace(/_/g, ' ')) + ').' : '') + '</p>';
   }
 
   /* ---------------- style controls ---------------- */
@@ -680,7 +862,8 @@
       } else if (view === 'archived') {
         acts = '<button class="btn small" type="button" data-unarchive>Move back</button>';
       } else {
-        acts = '<button class="btn small" type="button" data-edit-code>Edit</button><button class="icon-btn" type="button" data-del-code aria-label="Delete ' + esc(name) + '">' + icon('trash') + '</button>';
+        acts = (x.track && srv ? '<button class="btn small" type="button" data-stats aria-label="Scan stats for ' + esc(name) + '">' + icon('chart') + '<span>Stats</span></button>' : '') +
+          '<button class="btn small" type="button" data-edit-code>Edit</button><button class="icon-btn" type="button" data-del-code aria-label="Delete ' + esc(name) + '">' + icon('trash') + '</button>';
       }
       return '<li class="code" data-code="' + esc(x.id) + '">' + thumb(x.text, x.style, 56) +
         '<div class="meta"><b class="name">' + esc(name) + '</b>' +
@@ -776,6 +959,9 @@
       if (x.remote) { x = Object.assign({}, x, { id: null }); }
       editCode(x);
       if (!x.id) { S.codeId = null; S.name = x.name; $('#code-name').value = x.name; saveCodeRemote(x); }
+    } else if (e.target.closest('[data-stats]')) {
+      var sl = serverLinks[x.track.id];
+      openStats({ id: x.track.id, short: x.track.short, target: sl ? sl.url : x.track.target }, x.name || defaultNameFor(x));
     } else if (e.target.closest('[data-del-code]')) {
       confirmDel = confirmDel === x.id ? null : x.id; renderCodes();
     } else if (e.target.closest('[data-del-no]')) {
@@ -923,6 +1109,11 @@
     $$('dialog').forEach(function (d) {
       d.addEventListener('close', function () { var t = $('#toast'); if (d.contains(t)) document.body.appendChild(t); });
     });
+    $('#st-refresh').addEventListener('click', loadStats);
+    $('#st-body').addEventListener('click', function (e) {
+      if (e.target.closest('#st-more')) { statsAllRecent = !statsAllRecent; renderStats(); }
+    });
+    $('#dlg-stats').addEventListener('close', function () { statsFor = null; statsData = null; });
     $('#tw-save').addEventListener('click', saveWorker);
     $('#new-code').addEventListener('click', newCode);
     $('#code-name').addEventListener('input', function (e) { S.name = e.target.value.slice(0, 60); });

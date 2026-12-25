@@ -38,7 +38,9 @@ paste the address and the admin key, and click **Save and test**.
 
 1. Pick **Link**, type your page address.
 2. Tick **Count scans**, then **Make tracked link**.
-3. Download the code. Counts show under the link and in **Scan tracking**.
+3. Download the code. Counts show under the link and in **My codes**.
+   Click **Stats** to see scans by day, countries, devices, time of day,
+   day of the week and the latest scans.
 4. To send a printed code somewhere new: **Scan tracking** → **Change link**.
 
 ## Try it on this Mac first
@@ -56,7 +58,7 @@ npm run dev
 | `GET /r/:id` | Counts a scan, redirects |
 | `POST /api/links` `{ "url": "https://..." }` | Makes a link (admin key) |
 | `GET /api/links` | Lists links and counts (admin key) |
-| `GET /api/links/:id` | Totals, last 30 days, countries, devices (admin key) |
+| `GET /api/links/:id?tz=330` | Totals, scans by day for the last 30 days, countries, devices, time of day, weekday and the latest 25 scans. `tz` is your offset from UTC in minutes, so days and hours match your clock (admin key) |
 | `PATCH /api/links/:id` `{ "url": "https://..." }` | Changes where a link goes. Printed codes keep working (admin key) |
 | `PATCH /api/links/:id` `{ "archived": true }` | Hides a link from the list. Printed codes keep working (admin key) |
 | `DELETE /api/links/:id` | Stops a link. Printed codes stop working (admin key) |

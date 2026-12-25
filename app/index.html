@@ -213,6 +213,20 @@
   </form>
 </dialog>
 
+<dialog class="sheet" id="dlg-stats" aria-labelledby="t-stats">
+  <div class="sheet-head">
+    <div class="sheet-title">
+      <span class="tag on">Editable link</span>
+      <h2 id="t-stats">Scan stats</h2>
+      <small id="st-dest"></small>
+    </div>
+    <div class="sheet-acts">
+      <button class="btn small" type="button" id="st-refresh"><svg class="ic"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+  </div>
+  <div class="st-body" id="st-body" aria-live="polite"></div>
+</dialog>
 
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/jsQR.js"></script>

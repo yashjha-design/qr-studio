@@ -2,7 +2,8 @@
    GET  /r/:id               count a scan, then send the visitor to the saved link
    POST /api/links           { url, name? } -> { id, short_url }        (admin key)
    GET  /api/links           list links with scan counts                (admin key)
-   GET  /api/links/:id       totals, last 30 days, countries, devices   (admin key)
+   GET  /api/links/:id?tz=   totals, last 30 days, countries, devices,  (admin key)
+                             time of day, weekday, latest 25 scans
    PATCH /api/links/:id      { url?, name? } change where it goes       (admin key)
    PATCH  /api/links/:id     { archived } hide from the list, keeps working (admin key)
    DELETE /api/links/:id     stop a link; printed codes stop working     (admin key)
@@ -191,16 +192,25 @@ export default {
         const id = one[1];
         const link = await env.DB.prepare('SELECT id, url, name, created_at, archived FROM links WHERE id = ? AND deleted_at IS NULL').bind(id).first();
         if (!link) return fail(404, 'No such link');
-        const since = Date.now() - 30 * 86400000;
-        const [total, days, countries, devices] = await env.DB.batch([
-          env.DB.prepare('SELECT COUNT(*) AS n FROM scans WHERE link_id = ?').bind(id),
-          env.DB.prepare(`SELECT strftime('%Y-%m-%d', at / 1000, 'unixepoch') AS day, COUNT(*) AS n FROM scans WHERE link_id = ? AND at >= ? GROUP BY day ORDER BY day`).bind(id, since),
+        // ?tz= is the viewer's offset from UTC in minutes (India is 330), so days and hours match their clock
+        const tz = Math.max(-840, Math.min(840, parseInt(url.searchParams.get('tz'), 10) || 0));
+        const shift = tz * 60, now = Date.now();
+        const since = now - 30 * 86400000, week = now - 7 * 86400000;
+        const [total, days, countries, devices, hours, weekdays, recent] = await env.DB.batch([
+          env.DB.prepare('SELECT COUNT(*) AS n, MIN(at) AS first_scan, MAX(at) AS last_scan, SUM(at >= ?) AS last_7, SUM(at >= ?) AS last_30, COUNT(DISTINCT country) AS country_count FROM scans WHERE link_id = ?').bind(week, since, id),
+          env.DB.prepare(`SELECT strftime('%Y-%m-%d', at / 1000 + ?, 'unixepoch') AS day, COUNT(*) AS n FROM scans WHERE link_id = ? AND at >= ? GROUP BY day ORDER BY day`).bind(shift, id, since),
           env.DB.prepare('SELECT COALESCE(country, \'unknown\') AS country, COUNT(*) AS n FROM scans WHERE link_id = ? GROUP BY country ORDER BY n DESC LIMIT 20').bind(id),
-          env.DB.prepare('SELECT device, COUNT(*) AS n FROM scans WHERE link_id = ? GROUP BY device ORDER BY n DESC').bind(id)
+          env.DB.prepare('SELECT device, COUNT(*) AS n FROM scans WHERE link_id = ? GROUP BY device ORDER BY n DESC').bind(id),
+          env.DB.prepare(`SELECT CAST(strftime('%H', at / 1000 + ?, 'unixepoch') AS INTEGER) AS hour, COUNT(*) AS n FROM scans WHERE link_id = ? GROUP BY hour ORDER BY hour`).bind(shift, id),
+          env.DB.prepare(`SELECT CAST(strftime('%w', at / 1000 + ?, 'unixepoch') AS INTEGER) AS weekday, COUNT(*) AS n FROM scans WHERE link_id = ? GROUP BY weekday ORDER BY weekday`).bind(shift, id),
+          env.DB.prepare('SELECT at, COALESCE(country, \'unknown\') AS country, device FROM scans WHERE link_id = ? ORDER BY at DESC LIMIT 25').bind(id)
         ]);
+        const t = total.results[0];
         return json({
-          ...link, short_url: `${url.origin}/r/${id}`,
-          total: total.results[0].n, days: days.results, countries: countries.results, devices: devices.results
+          ...link, short_url: `${url.origin}/r/${id}`, tz,
+          total: t.n, first_scan: t.first_scan, last_scan: t.last_scan, last_7: t.last_7 || 0, last_30: t.last_30 || 0, country_count: t.country_count,
+          days: days.results, countries: countries.results, devices: devices.results,
+          hours: hours.results, weekdays: weekdays.results, recent: recent.results
         });
       }
       return fail(404, 'Unknown route');
