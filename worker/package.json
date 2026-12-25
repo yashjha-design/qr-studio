@@ -5,9 +5,17 @@
     "dev": "wrangler dev",
     "db:local": "wrangler d1 execute qr-studio --local --file=schema.sql",
     "db:remote": "wrangler d1 execute qr-studio --remote --file=schema.sql",
+    "predeploy": "wrangler d1 migrations apply DB --remote",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^3.114.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ADMIN_TOKEN": {
+        "description": "Your **admin key**. Type a long password you will remember. You paste it into QR Studio under **Scan tracking**, and it stops anyone else from making links on your worker."
+      }
+    }
   }
 }

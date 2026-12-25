@@ -32,6 +32,7 @@
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4l.8-12.5"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5zM5 20.5A2.5 2.5 0 0 0 7.5 23H19v-5"/></symbol>
     <symbol id="i-figma" viewBox="0 0 24 24"><path d="M9 3h3v6H9a3 3 0 0 1 0-6zM12 3h3a3 3 0 0 1 0 6h-3zM9 9h3v6H9a3 3 0 0 1 0-6zM15 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 15h3v3a3 3 0 1 1-3-3z"/></symbol>
   </defs>
 </svg>
@@ -192,7 +193,7 @@
   <input class="input" type="search" id="codes-search" placeholder="Search by name or link" aria-label="Search codes">
   <p class="muted" id="view-note" hidden>Codes stay here for 30 days, then they’re gone for good.</p>
   <ul class="hist" id="hist"></ul>
-  <div class="view-links"><button class="btn link-btn" type="button" id="archived-toggle" hidden>Archived</button><button class="btn link-btn" type="button" id="deleted-toggle" hidden>Recently deleted</button><button class="btn link-btn" type="button" id="back-toggle" hidden>← Back to my codes</button></div>
+  <div class="view-links"><button class="btn link-btn" type="button" data-guide>Free setup guide</button><button class="btn link-btn" type="button" id="archived-toggle" hidden>Archived</button><button class="btn link-btn" type="button" id="deleted-toggle" hidden>Recently deleted</button><button class="btn link-btn" type="button" id="back-toggle" hidden>← Back to my codes</button></div>
   <div class="drawer-foot">
     <button class="btn small" type="button" id="hist-clear">Clear list on this Mac</button>
     <div class="confirm" id="clear-confirm" role="alertdialog" aria-label="Confirm clear list" hidden>
@@ -205,14 +206,124 @@
 
 <dialog class="drawer" id="dlg-track" aria-labelledby="t-track">
   <div class="drawer-head"><h2 id="t-track">Scan tracking</h2><button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
-  <p class="muted">Connects editable links and scan counts to your Cloudflare worker. Your codes are in My codes.</p>
+  <p class="muted">Connects editable links and scan stats to your free Cloudflare worker. New here? <button class="btn link-btn inline" type="button" data-guide>Follow the free guide</button></p>
   <form class="form" id="track-form" onsubmit="return false" autocomplete="off">
     <label class="field"><span class="lbl">Worker address</span><input class="input" id="tw-url" type="url" placeholder="https://qr-studio.your-name.workers.dev"><span class="err" data-err="tw-url"></span></label>
     <label class="field"><span class="lbl">Admin key</span><input class="input" id="tw-key" type="password"><span class="err" data-err="tw-key"></span></label>
     <div class="btn-row"><button class="btn primary small" type="button" id="tw-save">Save and test</button><span class="muted" id="tw-status"></span></div>
   </form>
+  <section class="guide" id="guide" aria-labelledby="t-guide">
+    <div class="guide-hero">
+      <span class="tag on">Free guide</span>
+      <h3 id="t-guide">Every premium QR feature, free</h3>
+      <p>Editable links, scan stats, logos and full design control usually come with a monthly plan. Here they're free: no sign-up, no ads, no watermark. Seven short steps and it's all yours.</p>
+      <div class="guide-progress"><span id="guide-count">0 of 7 done</span><span class="g-track"><i id="guide-bar"></i></span></div>
+    </div>
+    <ol class="guide-steps" id="guide-steps">
+      <li data-step="make"><details>
+        <summary><span class="g-num">1</span><span class="g-title"><b>Make and download a code</b><small>1 minute</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Pick what the code opens: a link, WiFi, a contact card, email, SMS, a call, WhatsApp, a map spot, an event or plain text.</li>
+            <li>Fill in the short form. The preview redraws as you type.</li>
+            <li>Look for <b>Scans well</b> under the code. QR Studio reads every code back at a large and a small size before you print it.</li>
+            <li>Download a PNG up to 4000 px, an SVG at any size, or a print-ready PDF at 300 dpi. It's saved in <b>My codes</b> too.</li>
+          </ol>
+          <p class="g-get">You get: 10 content types and sharp files for print, free.</p>
+        </div></details></li>
+      <li data-step="style"><details>
+        <summary><span class="g-num">2</span><span class="g-title"><b>Design it your way</b><small>2 minutes</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Under <b>Style</b>, pick solid, linear or radial color, or tap a preset.</li>
+            <li>Choose one of 5 dot patterns and 4 corner shapes, and give the corners their own color if you like.</li>
+            <li>Add a <b>Scan me</b> frame above, below or as a badge, with your own label and color.</li>
+            <li>Click <b>Save style</b> so every code from your team looks the same in one click.</li>
+          </ol>
+          <p class="g-get">You get: full brand control and reusable styles, free.</p>
+        </div></details></li>
+      <li data-step="logo"><details>
+        <summary><span class="g-num">3</span><span class="g-title"><b>Add your logo</b><small>1 minute</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Open <b>Logo</b> under Style and upload a PNG, JPG, SVG or WebP.</li>
+            <li>Set the size from 12% to 30%. Keep <b>Clear space behind logo</b> on for the cleanest look.</li>
+            <li>QR Studio switches to high error correction on its own, and the scan check tells you if the logo is too big.</li>
+          </ol>
+          <p class="g-get">You get: a branded code that still scans, free.</p>
+        </div></details></li>
+      <li data-step="tracking"><details>
+        <summary><span class="g-num">4</span><span class="g-title"><b>Turn on free scan tracking</b><small>About 5 minutes, once. No coding.</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <p>One click sets up your own free tracking server on Cloudflare. It saves the time, country and device of each scan. No IP address, no cookies.</p>
+          <a class="btn primary g-deploy" href="https://deploy.workers.cloudflare.com/?url=https://github.com/yashjha-design/qr-studio/tree/main/worker" target="_blank" rel="noopener">Deploy to Cloudflare</a>
+          <ol>
+            <li>Click <b>Deploy to Cloudflare</b>. It opens in a new tab.</li>
+            <li>Sign in to Cloudflare and GitHub when it asks. If you don't have them, both accounts are free.</li>
+            <li>In the <b>ADMIN_TOKEN</b> box, type a password you will remember. This is your admin key. Leave everything else as it is and deploy.</li>
+            <li>When it's done, copy your worker address. It ends in <b>workers.dev</b>.</li>
+            <li>Paste the address and your password into the form at the top of this panel, then click <b>Save and test</b>.</li>
+          </ol>
+          <p class="g-get">You get: your own tracking server and database, free.</p>
+          <details class="g-more"><summary>Prefer the command line?</summary>
+            <p>In the <b>worker</b> folder of the <a href="https://github.com/yashjha-design/qr-studio" target="_blank" rel="noopener">GitHub download</a>, with Node.js 18 or newer:</p>
+            <div class="g-cmd"><pre><code>npm install
+npx wrangler login
+npx wrangler d1 create qr-studio
+npx wrangler secret put ADMIN_TOKEN
+npm run deploy</code></pre><button class="btn small" type="button" data-copy>Copy</button></div>
+            <p>Paste the <b>database_id</b> from the third command into <b>wrangler.toml</b> before you deploy.</p>
+          </details>
+        </div></details></li>
+      <li data-step="editable"><details>
+        <summary><span class="g-num">5</span><span class="g-title"><b>Make an editable link</b><small>1 minute</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Pick <b>Link</b> and type the page the code should open.</li>
+            <li>Tick <b>Editable link</b>, then click <b>Make editable link</b>.</li>
+            <li>Download the code and print it. It opens a short link on your worker, which counts the scan and sends people on to your page.</li>
+          </ol>
+          <p class="g-get">You get: dynamic QR codes on a server you own, so they don’t stop when a subscription ends.</p>
+        </div></details></li>
+      <li data-step="change"><details>
+        <summary><span class="g-num">6</span><span class="g-title"><b>Send a printed code somewhere new</b><small>30 seconds</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Open <b>My codes</b> and click <b>Edit</b> on the code.</li>
+            <li>Type the new page, then click <b>Update printed code</b>. Every printed copy opens the new page at once, with no reprint.</li>
+            <li>Click <b>Link history</b> to see every page it has opened, and <b>Use again</b> to switch back.</li>
+          </ol>
+          <p class="g-get">You get: unlimited link changes with full history, free.</p>
+        </div></details></li>
+      <li data-step="stats"><details>
+        <summary><span class="g-num">7</span><span class="g-title"><b>See who scans, when and where</b><small>Anytime</small></span><span class="g-state"></span></summary>
+        <div class="g-body">
+          <ol>
+            <li>Click <b>Stats</b> under an editable link, or the chart icon next to it in <b>My codes</b>.</li>
+            <li>See all-time scans, the last 30 and 7 days, scans by day, devices, countries, time of day, day of the week and the latest 25 scans.</li>
+            <li>Click <b>Refresh</b> to pull in new scans. Times show in your own time zone.</li>
+          </ol>
+          <p class="g-get">You get: a full scan dashboard for every code, free.</p>
+        </div></details></li>
+    </ol>
+    <p class="guide-extra">More free extras: archive a code to hide it while printed copies keep working, restore deleted codes for 30 days, and use the same maker inside Figma with the plugin in the GitHub download.</p>
+  </section>
 </dialog>
 
+<dialog class="sheet" id="dlg-stats" aria-labelledby="t-stats">
+  <div class="sheet-head">
+    <div class="sheet-title">
+      <span class="tag on">Editable link</span>
+      <h2 id="t-stats">Scan stats</h2>
+      <small id="st-dest"></small>
+    </div>
+    <div class="sheet-acts">
+      <button class="btn small" type="button" id="st-refresh" aria-label="Refresh stats"><svg class="ic"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+  </div>
+  <div class="st-body" id="st-body" aria-live="polite"></div>
+</dialog>
 
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/jsQR.js"></script>

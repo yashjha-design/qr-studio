@@ -9,9 +9,19 @@ No IP address, no cookies.
 Free plan limits: 100,000 requests a day on Workers, and D1's free storage and writes.
 That is plenty for normal QR use.
 
-## Set up (about 10 minutes)
+## Set up (about 5 minutes, no coding)
 
-You need a free Cloudflare account and Node.js 18 or newer.
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/yashjha-design/qr-studio/tree/main/worker)
+
+1. Click **Deploy to Cloudflare** and sign in to Cloudflare and GitHub (both free).
+2. In **ADMIN_TOKEN**, type a long password you will remember. This is your admin key.
+3. Deploy. Cloudflare makes the database and sets up the tables for you.
+4. Copy the worker address (it ends in `workers.dev`).
+5. In QR Studio, open **Scan tracking**, paste the address and the admin key, and click **Save and test**.
+
+### Or from the command line
+
+You need Node.js 18 or newer.
 
 ```
 cd qr-studio/worker
@@ -23,22 +33,20 @@ npx wrangler d1 create qr-studio
 Copy the `database_id` it prints into `wrangler.toml`. Then:
 
 ```
-npm run db:remote
 npx wrangler secret put ADMIN_TOKEN
 npm run deploy
 ```
 
-For `ADMIN_TOKEN`, type a long random password. Keep it private.
-It stops other people from making links on your worker.
-
-`deploy` prints your worker address. In QR Studio, open **Scan tracking**,
-paste the address and the admin key, and click **Save and test**.
+`npm run deploy` sets up the tables first (`migrations/`), then deploys.
+Databases made before 2026-12-11 can be brought up to date with the files in `upgrades/`.
 
 ## Use it
 
 1. Pick **Link**, type your page address.
 2. Tick **Count scans**, then **Make tracked link**.
-3. Download the code. Counts show under the link and in **Scan tracking**.
+3. Download the code. Counts show under the link and in **My codes**.
+   Click **Stats** to see scans by day, countries, devices, time of day,
+   day of the week and the latest scans.
 4. To send a printed code somewhere new: **Scan tracking** → **Change link**.
 
 ## Try it on this Mac first
@@ -56,7 +64,7 @@ npm run dev
 | `GET /r/:id` | Counts a scan, redirects |
 | `POST /api/links` `{ "url": "https://..." }` | Makes a link (admin key) |
 | `GET /api/links` | Lists links and counts (admin key) |
-| `GET /api/links/:id` | Totals, last 30 days, countries, devices (admin key) |
+| `GET /api/links/:id?tz=330` | Totals, scans by day for the last 30 days, countries, devices, time of day, weekday and the latest 25 scans. `tz` is your offset from UTC in minutes, so days and hours match your clock (admin key) |
 | `PATCH /api/links/:id` `{ "url": "https://..." }` | Changes where a link goes. Printed codes keep working (admin key) |
 | `PATCH /api/links/:id` `{ "archived": true }` | Hides a link from the list. Printed codes keep working (admin key) |
 | `DELETE /api/links/:id` | Stops a link. Printed codes stop working (admin key) |
