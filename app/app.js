@@ -13,7 +13,7 @@
   /* ---------------- storage (this Mac only) ---------------- */
   var KEY = 'qrstudio.v1';
   var Store = {
-    data: { styles: [], history: [], trash: [], settings: {}, last: null },
+    data: { styles: [], history: [], trash: [], settings: {}, guide: {}, last: null },
     load: function () {
       if (HOST === 'figma') {
         return new Promise(function (res) {
@@ -135,7 +135,7 @@
     var html = '<label class="check"><input type="checkbox" id="trk"' + (S.trackOn ? ' checked' : '') + '><span>Editable link <span class="hint">· change the page later, count scans</span></span></label>';
     if (S.trackOn) {
       if (!hasWorker()) {
-        html += '<p>Connect scan tracking first.</p><div><button class="btn small" type="button" data-open="dlg-track">Set up scan tracking</button></div>';
+        html += '<p>Connect your free scan tracking first. It takes about 10 minutes, once.</p><div class="track-line"><button class="btn small primary" type="button" data-guide="tracking">Open the free guide</button><button class="btn small" type="button" data-open="dlg-track">I have a worker</button></div>';
       } else if (S.track && ok && S.track.target === built.text) {
         html += '<div class="track-line">Code opens <a href="' + esc(S.track.short) + '" target="_blank" rel="noopener">' + esc(S.track.short) + '</a></div>' +
           '<div class="track-line"><span><span class="count" id="trk-count">' + (S.track.scans == null ? '…' : S.track.scans) + '</span> scans</span>' +
@@ -169,6 +169,7 @@
     else if (t.id === 'trk-stats' && e.type === 'click') openStats(S.track, codeName());
     else if (t.id === 'trk-hist' && e.type === 'click') { S.histOpen = !S.histOpen; if (S.histOpen) loadLinkHistory(); else update(); }
     else if (t.dataset.histUrl && e.type === 'click') useOldLink(t);
+    else if (t.dataset.guide != null && e.type === 'click') openGuide(t.dataset.guide);
     else if (t.dataset.open && e.type === 'click') openDialog(t.dataset.open);
   }
   function api(path, opts) {
@@ -286,7 +287,7 @@
     btn.disabled = true;
     api('/api/links/' + encodeURIComponent(id) + '?tz=' + (-new Date().getTimezoneOffset())).then(function (j) {
       if (!statsFor || statsFor.id !== id) return;
-      statsData = j; btn.disabled = false;
+      statsData = j; btn.disabled = false; markGuide('stats');
       if (j.url) { statsFor.target = j.url; $('#st-dest').textContent = 'Opens ' + j.url.replace(/^https?:\/\//, ''); }
       if (S.track && S.track.id === id) { S.track.scans = j.total; var c = $('#trk-count'); if (c) c.textContent = j.total; }
       if (serverLinks[id]) { serverLinks[id].scans = j.total; if ($('#dlg-history').open) renderCodes(); }
@@ -400,14 +401,14 @@
       var more = rec.length > 8 ? '<button class="btn link-btn" type="button" id="st-more">' + (statsAllRecent ? 'Show fewer' : 'Show latest ' + rec.length) + '</button>' : '';
       html += card('Latest scans', rec.length < total ? 'Newest ' + rec.length + ' of ' + fmtNum(total) : '', '<ul class="recent">' + rows + '</ul>' + more, 'wide');
     } else {
-      html += '<div class="st-note">' + icon('alert') + '<span>Time of day, day of the week and the latest scans show here once your worker is updated. Run <code>npm run deploy</code> in the worker folder.</span></div>';
+      html += '<div class="st-note">' + icon('alert') + '<span>Time of day, day of the week and the latest scans show here once your worker is updated. Run <code>npm run deploy</code> in the worker folder. <button class="btn link-btn inline" type="button" data-guide="tracking">See the guide</button></span></div>';
     }
     body.innerHTML = html + privacyNote(j);
   }
   function privacyNote(j) {
     var tz = '';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* skip */ }
-    return '<p class="st-foot">Saved with each scan: time, country and device type. Never saved: IP address, cookies.' + (tz ? ' Times are in your time zone (' + esc(tz.replace(/_/g, ' ')) + ').' : '') + '</p>';
+    return '<p class="st-foot">Saved with each scan: time, country and device type. Never saved: IP address, cookies.' + (tz ? ' Times are in your time zone (' + esc(tz.replace(/_/g, ' ')) + ').' : '') + ' <button class="btn link-btn inline" type="button" data-guide="stats">Free setup guide</button></p>';
   }
 
   /* ---------------- style controls ---------------- */
@@ -996,6 +997,7 @@
 
   // keep this Mac's copies in step with a link's new destination
   function linkChanged(id, url) {
+    markGuide('change');
     if (S.track && S.track.id === id) {
       S.track.target = url; S.data.link.url = url;
       if (S.type === 'link') buildForm();
@@ -1028,11 +1030,56 @@
     }, function (err) { $('#tw-status').textContent = err.message; });
   }
 
+  /* ---------------- free setup guide (in the Scan tracking panel) ---------------- */
+  // Steps tick themselves off as the person uses each feature.
+  function guideDone() {
+    var h = Store.data.history, g = Store.data.guide || {};
+    return {
+      make: h.length > 0,
+      style: Store.data.styles.length > 0,
+      logo: !!S.style.logo || h.some(function (x) { return x.style && x.style.logo; }),
+      tracking: hasWorker(),
+      editable: h.some(function (x) { return !!x.track; }),
+      change: !!g.change,
+      stats: !!g.stats
+    };
+  }
+  function markGuide(step) {
+    Store.data.guide = Store.data.guide || {};
+    if (Store.data.guide[step]) return;
+    Store.data.guide[step] = Date.now(); Store.save();
+  }
+  function renderGuide(openStep) {
+    var done = guideDone(), items = $$('#guide-steps > li'), n = 0, firstOpen = null;
+    items.forEach(function (li, i) {
+      var ok = !!done[li.dataset.step];
+      if (ok) n++; else if (!firstOpen) firstOpen = li;
+      li.classList.toggle('done', ok);
+      $('.g-state', li).innerHTML = ok ? icon('check') + '<span>Done</span>' : '';
+      $('.g-num', li).innerHTML = ok ? icon('check') : String(i + 1);
+    });
+    $('#guide-count').textContent = n === items.length ? 'All ' + n + ' done. You have every feature, free.' : n + ' of ' + items.length + ' done';
+    $('#guide-bar').style.width = Math.round(n / items.length * 100) + '%';
+    var target = openStep ? $('#guide-steps > li[data-step="' + openStep + '"]') : firstOpen;
+    var anyOpen = items.some(function (li) { return $('details', li).open; });
+    if (target && !anyOpen) $('details', target).open = true;
+    return target;
+  }
+  function openGuide(step) {
+    if (!$('#dlg-track').open) openDialog('dlg-track');
+    var target = renderGuide(step || (hasWorker() ? null : 'tracking'));
+    if (step && target) {
+      $$('#guide-steps details').forEach(function (x) { x.open = false; });
+      $('details', target).open = true;
+    }
+    setTimeout(function () { (target || $('#guide')).scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+  }
+
   /* ---------------- dialogs ---------------- */
   function openDialog(id) {
     var d = document.getElementById(id); if (!d) return;
     if (id === 'dlg-history') openCodes();
-    if (id === 'dlg-track') renderTrackDialog();
+    if (id === 'dlg-track') { renderTrackDialog(); renderGuide(); }
     d.showModal();
   }
 
@@ -1083,6 +1130,14 @@
 
     document.addEventListener('click', function (e) {
       var o = e.target.closest('[data-open]'); if (o && !o.closest('#track-box')) openDialog(o.dataset.open);
+      var gd = e.target.closest('[data-guide]'); if (gd && !gd.closest('#track-box')) openGuide(gd.dataset.guide);
+      var cp = e.target.closest('[data-copy]');
+      if (cp) {
+        var txt = cp.parentNode.querySelector('code').textContent;
+        var copied = function () { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy'; }, 1600); };
+        var manual = function () { toast('Select the commands and copy them by hand.'); };
+        try { navigator.clipboard.writeText(txt).then(copied, manual); } catch (er) { manual(); }
+      }
       var c = e.target.closest('[data-close]'); if (c) c.closest('dialog').close();
       if (e.target.tagName === 'DIALOG') e.target.close();
     });
@@ -1140,6 +1195,7 @@
       Store.data.history = saved.history || [];
       Store.data.trash = saved.trash || [];
       Store.data.settings = saved.settings || {};
+      Store.data.guide = saved.guide || {};
       var l = saved.last;
       if (l) {
         if (QRCore.typeById(l.type)) S.type = l.type;
